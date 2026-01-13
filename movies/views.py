@@ -1,7 +1,7 @@
 from rest_framework import viewsets, views, status, permissions
 from rest_framework.response import Response
 from .models import WatchlistItem
-from .serializers import WatchlistSerializer, UserSerializer
+from .serializers import WatchlistItemSerializer, RegisterSerializer
 from .services import TMDBService
 
 class TMDBSearchView(views.APIView):
@@ -23,8 +23,8 @@ class TMDBMovieDetailView(views.APIView):
         data = TMDBService.get_movie_details(tmdb_id)
         return Response(data)
 
-class WatchlistViewSet(viewsets.ModelViewSet):
-    serializer_class = WatchlistSerializer
+class WatchlistItemViewSet(viewsets.ModelViewSet):
+    serializer_class = WatchlistItemSerializer
     permission_classes = [permissions.IsAuthenticated]
 
     def get_queryset(self):
