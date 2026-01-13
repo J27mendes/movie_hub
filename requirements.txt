@@ -1,0 +1,6 @@
+django>=4.2,<5.0
+django-environ
+djangorestframework
+django-filter
+requests
+psycopg2-binary
