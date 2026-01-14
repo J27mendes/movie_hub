@@ -5,3 +5,4 @@ django-filter
 requests
 psycopg2-binary
 djangorestframework-simplejwt
+drf-spectacular
