@@ -1,8 +1,14 @@
-from rest_framework import viewsets, views, status, permissions
+from rest_framework import viewsets, views, status, permissions, generics
 from rest_framework.response import Response
+from django.contrib.auth.models import User
 from .models import WatchlistItem
 from .serializers import WatchlistItemSerializer, RegisterSerializer
 from .services import TMDBService
+
+class RegisterView(generics.CreateAPIView):
+    queryset = User.objects.all()
+    permission_classes = [permissions.AllowAny] 
+    serializer_class = RegisterSerializer
 
 class TMDBSearchView(views.APIView):
     permission_classes = [permissions.IsAuthenticated]
@@ -28,19 +34,14 @@ class WatchlistItemViewSet(viewsets.ModelViewSet):
     permission_classes = [permissions.IsAuthenticated]
 
     def get_queryset(self):
+        # Filtra do usuário logado 
         queryset = WatchlistItem.objects.filter(user=self.request.user)
+        
+        # Filtro por status
         status_filter = self.request.query_params.get('status')
         if status_filter:
             queryset = queryset.filter(status=status_filter)
         return queryset
 
     def perform_create(self, serializer):
-        tmdb_id = self.request.data.get('tmdb_id')
-        # Busca cache no TMDB antes de salvar
-        movie_data = TMDBService.get_movie_details(tmdb_id)
-        serializer.save(
-            user=self.request.user,
-            title=movie_data.get('title'),
-            release_date=movie_data.get('release_date') or None,
-            poster_path=movie_data.get('poster_path')
-        )
+        serializer.save(user=self.request.user)
