@@ -38,7 +38,7 @@ class WatchlistItemSerializer(serializers.ModelSerializer):
     class Meta:
         model = WatchlistItem
         fields = [
-            'id', 'tmdb_id', 'title', 'release_date', 
+            'id', 'user', 'tmdb_id', 'title', 'release_date', 
             'poster_path', 'status', 'rating', 'notes', 
             'created_at', 'updated_at'
         ]
