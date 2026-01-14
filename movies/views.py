@@ -3,8 +3,11 @@ from rest_framework.response import Response
 from django.contrib.auth.models import User
 from .models import WatchlistItem
 from .serializers import WatchlistItemSerializer, RegisterSerializer
+from drf_spectacular.utils import extend_schema, OpenApiParameter 
+from drf_spectacular.types import OpenApiTypes 
 from .services import TMDBService
 
+@extend_schema(auth=[], responses={201: RegisterSerializer})
 class RegisterView(generics.CreateAPIView):
     queryset = User.objects.all()
     permission_classes = [permissions.AllowAny] 
@@ -13,6 +16,27 @@ class RegisterView(generics.CreateAPIView):
 class TMDBSearchView(views.APIView):
     permission_classes = [permissions.IsAuthenticated]
 
+    @extend_schema(
+        summary="Busca filmes no TMDB",
+        description="Realiza uma busca textual por títulos de filmes integrando com a API externa.",
+        parameters=[
+            OpenApiParameter(
+                name='query',
+                description='Texto de busca (ex: Matrix)',
+                required=True,
+                type=OpenApiTypes.STR,
+                location=OpenApiParameter.QUERY,
+            ),
+            OpenApiParameter(
+                name='page',
+                description='Número da página dos resultados',
+                required=False,
+                type=OpenApiTypes.INT,
+                location=OpenApiParameter.QUERY,
+            ),
+        ],
+        responses={200: OpenApiTypes.OBJECT}
+    )
     def get(self, request):
         query = request.query_params.get('query')
         page = request.query_params.get('page', 1)
