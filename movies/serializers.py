@@ -1,10 +1,19 @@
 from rest_framework import serializers
 from rest_framework.validators import UniqueTogetherValidator
+from django.core.validators import RegexValidator
 from django.contrib.auth.models import User
 from .models import WatchlistItem
 from .services import TMDBService
 
 class RegisterSerializer(serializers.ModelSerializer):
+    username = serializers.CharField(
+        validators=[
+            RegexValidator(
+                regex=r'^[A-Za-zÀ-ÿ ]+$',
+                message='O nome de usuário deve conter apenas letras e espaços.'
+            )
+        ]
+    )
     password = serializers.CharField(write_only=True)
     
     class Meta:
