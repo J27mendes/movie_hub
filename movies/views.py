@@ -28,19 +28,26 @@ class TMDBMovieDetailView(views.APIView):
     def get(self, request, tmdb_id):
         data = TMDBService.get_movie_details(tmdb_id)
         return Response(data)
+    
 
 class WatchlistItemViewSet(viewsets.ModelViewSet):
     serializer_class = WatchlistItemSerializer
     permission_classes = [permissions.IsAuthenticated]
 
     def get_queryset(self):
-        # Filtra do usuário logado 
         queryset = WatchlistItem.objects.filter(user=self.request.user)
         
-        # Filtro por status
-        status_filter = self.request.query_params.get('status')
-        if status_filter:
-            queryset = queryset.filter(status=status_filter)
+        status_param = self.request.query_params.get('status')
+        if status_param:
+            queryset = queryset.filter(status=status_param)
+            
+        watched_param = self.request.query_params.get('watched')
+        if watched_param is not None:
+            if watched_param.lower() == 'true':
+                queryset = queryset.filter(status='watched')
+            else:
+                queryset = queryset.exclude(status='watched')
+                
         return queryset
 
     def perform_create(self, serializer):
