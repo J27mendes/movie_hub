@@ -26,7 +26,7 @@ jobs:
     - name: Run Tests
       env:
         # Definimos variáveis de ambiente fictícias para o CI
-        TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+        TMDB_API_KEY: "mock_key_for_testing"
         SECRET_KEY: "ci-test-key"
         DEBUG: "False"
       run: |

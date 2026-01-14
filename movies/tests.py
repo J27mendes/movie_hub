@@ -3,7 +3,7 @@ from rest_framework.test import APITestCase
 from rest_framework import status
 from django.contrib.auth.models import User
 from movies.models import WatchlistItem
-from movies.serializers import WatchlistItemSerializer
+from unittest.mock import patch
 
 class MovieHubTests(APITestCase):
     def setUp(self):
@@ -23,8 +23,15 @@ class MovieHubTests(APITestCase):
         response = self.client.post(self.register_url, data)
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
 
-    def test_add_to_watchlist_authenticated(self):
-        """Valida que um usuário logado pode adicionar um filme"""
+    @patch('movies.services.TMDBService.get_movie_details')
+    def test_add_to_watchlist_authenticated(self, mock_tmdb):
+        """Valida que um usuário logado pode adicionar um filme com mock do TMDB"""
+        
+        mock_tmdb.return_value = {
+            "title": "The Matrix",
+            "release_date": "1999-03-31"
+        }
+        
         self.client.force_authenticate(user=self.user)
         # ID do filme Matrix
         data = {"tmdb_id": 603, "status": "planned"}
