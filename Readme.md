@@ -95,7 +95,7 @@ URL: <http://localhost:8000/api/docs/>
 
 * Crie um usuário no endpoint /api/register/.
 
-* Obtenha o token access em /api/token/.
+* Obtenha o token access em /api/login/.
 
 * Clique no botão "Authorize" no topo da página e insira: Bearer <seu_access_token>.
 
