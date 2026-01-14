@@ -84,5 +84,14 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 STATIC_URL = 'static/'
 
+LANGUAGE_CODE = 'pt-br'
+
+# Define o horário para Brasília
+TIME_ZONE = 'America/Sao_Paulo'
+
+USE_I18N = True
+
+USE_TZ = True
+
 # TMDB API Key vinda do .env
 TMDB_API_KEY = env('TMDB_API_KEY')
