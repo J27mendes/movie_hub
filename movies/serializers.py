@@ -33,8 +33,8 @@ class WatchlistItemSerializer(serializers.ModelSerializer):
         validators = [
             UniqueTogetherValidator(
                 queryset=WatchlistItem.objects.all(),
-                fields=['tmdb_id'], 
-                message="Este filme já foi adicionado à sua watchlist."
+                fields=['user', 'tmdb_id'], 
+                message="Você já adicionou este filme à sua watchlist."
             )
         ]
 

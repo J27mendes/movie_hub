@@ -49,14 +49,32 @@ class TMDBSearchView(views.APIView):
 class TMDBMovieDetailView(views.APIView):
     permission_classes = [permissions.IsAuthenticated]
 
+    @extend_schema(
+        summary="Detalhes de um filme",
+        description="Busca informações detalhadas de um filme específico no TMDB usando o ID.",
+        responses={200: OpenApiTypes.OBJECT, 404: OpenApiTypes.OBJECT}
+    )
     def get(self, request, tmdb_id):
         data = TMDBService.get_movie_details(tmdb_id)
+        if not data:
+            return Response(
+                {"detail": "Filme não encontrado no TMDB."}, 
+                status=status.HTTP_404_NOT_FOUND
+            )
         return Response(data)
-    
 
 class WatchlistItemViewSet(viewsets.ModelViewSet):
     serializer_class = WatchlistItemSerializer
     permission_classes = [permissions.IsAuthenticated]
+
+    @extend_schema(
+        parameters=[
+            OpenApiParameter(name='status', description='Filtrar por status (planned, watched, dropped)', type=str),
+            OpenApiParameter(name='watched', description='Filtrar por assistidos (true/false)', type=bool),
+        ]
+    )
+    def list(self, request, *args, **kwargs):
+        return super().list(request, *args, **kwargs)
 
     def get_queryset(self):
         queryset = WatchlistItem.objects.filter(user=self.request.user)
@@ -67,10 +85,8 @@ class WatchlistItemViewSet(viewsets.ModelViewSet):
             
         watched_param = self.request.query_params.get('watched')
         if watched_param is not None:
-            if watched_param.lower() == 'true':
-                queryset = queryset.filter(status='watched')
-            else:
-                queryset = queryset.exclude(status='watched')
+            is_watched = watched_param.lower() == 'true'
+            queryset = queryset.filter(status='watched') if is_watched else queryset.exclude(status='watched')
                 
         return queryset
 
