@@ -29,13 +29,14 @@ class MovieHubTests(APITestCase):
         
         mock_tmdb.return_value = {
             "title": "The Matrix",
-            "release_date": "1999-03-31"
+            "release_date": "1999-03-31",
+            "poster_path": "/path/to/poster.jpg"
         }
         
         self.client.force_authenticate(user=self.user)
         # ID do filme Matrix
         data = {"tmdb_id": 603, "status": "planned"}
-        response = self.client.post(self.watchlist_url, data)
+        response = self.client.post(self.watchlist_url, data, format='json')
         
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
         self.assertEqual(WatchlistItem.objects.filter(user=self.user).count(), 1)
@@ -43,5 +44,6 @@ class MovieHubTests(APITestCase):
     def test_add_to_watchlist_unauthenticated(self):
         """Garante que usuários não logados são bloqueados (Segurança)"""
         data = {"tmdb_id": 603, "status": "planned"}
-        response = self.client.post(self.watchlist_url, data)
+        self.client.force_authenticate(user=None)
+        response = self.client.post(self.watchlist_url, data, format='json')
         self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)

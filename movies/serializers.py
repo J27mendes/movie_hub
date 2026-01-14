@@ -34,6 +34,7 @@ class RegisterSerializer(serializers.ModelSerializer):
         return user
 
 class WatchlistItemSerializer(serializers.ModelSerializer):
+    user = serializers.HiddenField(default=serializers.CurrentUserDefault())
     class Meta:
         model = WatchlistItem
         fields = [
