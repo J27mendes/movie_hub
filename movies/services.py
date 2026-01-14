@@ -2,6 +2,7 @@ import requests
 import logging
 from django.conf import settings
 from rest_framework.exceptions import APIException
+from django.core.cache import cache
 
 logger = logging.getLogger(__name__)
 
@@ -60,5 +61,17 @@ class TMDBService:
 
     @classmethod
     def get_movie_details(cls, tmdb_id):
-        logger.info(f"TMDB: Buscando detalhes do filme ID: {tmdb_id}")
-        return cls._call_api(f"movie/{tmdb_id}", {"language": "pt-BR"})
+        cache_key = f"movie_detail_{tmdb_id}"
+        cached_data = cache.get(cache_key)
+    
+        if cached_data:
+            logger.info(f"Cache hit para o filme {tmdb_id}")
+            return cached_data
+
+        logger.info(f"Cache miss para o filme {tmdb_id}. Chamando API externa.")
+        data = cls._call_api(f"movie/{tmdb_id}", {"language": "pt-BR"})
+        
+        if data:
+            cache.set(cache_key, data, 86400)
+            
+        return data
