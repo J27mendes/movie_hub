@@ -1,5 +1,6 @@
 from rest_framework import serializers
 from rest_framework.validators import UniqueTogetherValidator
+from rest_framework.validators import UniqueValidator
 from django.core.validators import RegexValidator
 from django.contrib.auth.models import User
 from .models import WatchlistItem
@@ -11,6 +12,10 @@ class RegisterSerializer(serializers.ModelSerializer):
             RegexValidator(
                 regex=r'^[A-Za-zÀ-ÿ ]+$',
                 message='O nome de usuário deve conter apenas letras e espaços.'
+            ),
+            UniqueValidator(
+                queryset=User.objects.all(),
+                message='Este nome de usuário já está sendo utilizado.'
             )
         ]
     )
